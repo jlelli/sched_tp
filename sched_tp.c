@@ -170,6 +170,30 @@ static void sched_cpu_capacity(void *data, struct rq *rq)
 }
 #endif
 
+static void sched_dl_throttle(void *data, struct sched_dl_entity *dl)
+{
+	if (trace_sched_dl_throttle_enabled())
+		trace_sched_dl_throttle(dl);
+}
+
+static void sched_dl_replenish(void *data, struct sched_dl_entity *dl)
+{
+	if (trace_sched_dl_replenish_enabled())
+		trace_sched_dl_replenish(dl);
+}
+
+static void sched_dl_server_start(void *data, struct sched_dl_entity *dl)
+{
+	if (trace_sched_dl_server_start_enabled())
+		trace_sched_dl_server_start(dl);
+}
+
+static void sched_dl_server_stop(void *data, struct sched_dl_entity *dl, bool hard)
+{
+	if (trace_sched_dl_server_stop_enabled())
+		trace_sched_dl_server_stop(dl, hard);
+}
+
 static int sched_tp_init(void)
 {
 	register_trace_pelt_cfs_tp(sched_pelt_cfs, NULL);
@@ -186,6 +210,10 @@ static int sched_tp_init(void)
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(5,10,0)
 	register_trace_sched_cpu_capacity_tp(sched_cpu_capacity, NULL);
 #endif
+	register_trace_sched_dl_throttle_tp(sched_dl_throttle, NULL);
+	register_trace_sched_dl_replenish_tp(sched_dl_replenish, NULL);
+	register_trace_sched_dl_server_start_tp(sched_dl_server_start, NULL);
+	register_trace_sched_dl_server_stop_tp(sched_dl_server_stop, NULL);
 
 	return 0;
 }
@@ -206,6 +234,10 @@ static void sched_tp_finish(void)
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(5,10,0)
 	unregister_trace_sched_cpu_capacity_tp(sched_cpu_capacity, NULL);
 #endif
+	unregister_trace_sched_dl_throttle_tp(sched_dl_throttle, NULL);
+	unregister_trace_sched_dl_replenish_tp(sched_dl_replenish, NULL);
+	unregister_trace_sched_dl_server_start_tp(sched_dl_server_start, NULL);
+	unregister_trace_sched_dl_server_stop_tp(sched_dl_server_stop, NULL);
 }
 
 
