@@ -310,6 +310,42 @@ TRACE_EVENT(sched_dl_server_stop,
 			__entry->dl_yielded, __entry->hard)
 );
 
+/*
+ * Extended sched_stat_runtime that includes SCHED_DEADLINE runtime information
+ */
+TRACE_EVENT(sched_dl_update,
+
+	TP_PROTO(struct sched_dl_entity *dl),
+
+	TP_ARGS(dl),
+
+	TP_STRUCT__entry(
+		__string( comm,			dl->dl_server ? "server" : container_of(dl, struct task_struct, dl)->comm	)
+		__field(  pid_t,		pid			)
+		__field(  s64,			runtime			)
+		__field(  u64,			deadline		)
+		__field(  u64,			dl_runtime		)
+		__field(  u64,			dl_deadline		)
+		__field(  u64,			dl_period		)
+	),
+
+	TP_fast_assign(
+		__assign_str(comm);
+		__entry->pid			= dl->dl_server ? -1 : container_of(dl, struct task_struct, dl)->pid;
+		__entry->runtime		= dl->runtime;
+		__entry->deadline		= dl->deadline;
+		__entry->dl_runtime		= dl->dl_runtime;
+		__entry->dl_deadline	= dl->dl_deadline;
+		__entry->dl_period		= dl->dl_period;
+	),
+
+	TP_printk("comm=%s pid=%d runtime=%lld deadline=%llu dl_runtime=%llu dl_deadline=%llu dl_period=%llu",
+			__get_str(comm), __entry->pid,
+			(unsigned long long)__entry->runtime,
+			__entry->deadline, __entry->dl_runtime,
+			__entry->dl_deadline, __entry->dl_period)
+);
+
 #ifdef CONFIG_UCLAMP_TASK
 
 TRACE_EVENT_CONDITION(uclamp_util_se,

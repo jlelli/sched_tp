@@ -194,6 +194,12 @@ static void sched_dl_server_stop(void *data, struct sched_dl_entity *dl, bool ha
 		trace_sched_dl_server_stop(dl, hard);
 }
 
+static void sched_dl_update_tp(void *data, struct sched_dl_entity *dl)
+{
+	if (trace_sched_dl_update_enabled())
+		trace_sched_dl_update(dl);
+}
+
 static int sched_tp_init(void)
 {
 	register_trace_pelt_cfs_tp(sched_pelt_cfs, NULL);
@@ -214,6 +220,7 @@ static int sched_tp_init(void)
 	register_trace_sched_dl_replenish_tp(sched_dl_replenish, NULL);
 	register_trace_sched_dl_server_start_tp(sched_dl_server_start, NULL);
 	register_trace_sched_dl_server_stop_tp(sched_dl_server_stop, NULL);
+	register_trace_sched_dl_update_tp(sched_dl_update_tp, NULL);
 
 	return 0;
 }
@@ -238,6 +245,7 @@ static void sched_tp_finish(void)
 	unregister_trace_sched_dl_replenish_tp(sched_dl_replenish, NULL);
 	unregister_trace_sched_dl_server_start_tp(sched_dl_server_start, NULL);
 	unregister_trace_sched_dl_server_stop_tp(sched_dl_server_stop, NULL);
+	unregister_trace_sched_dl_update_tp(sched_dl_update_tp, NULL);
 }
 
 
