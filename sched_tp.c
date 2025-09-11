@@ -200,6 +200,12 @@ static void sched_dl_update_tp(void *data, struct sched_dl_entity *dl)
 		trace_sched_dl_update(dl);
 }
 
+static void sched_set_state(void *data, struct task_struct *tsk, int state)
+{
+	if (trace_sched_set_state_enabled())
+		trace_sched_set_state(tsk, state);
+}
+
 static int sched_tp_init(void)
 {
 	register_trace_pelt_cfs_tp(sched_pelt_cfs, NULL);
@@ -221,6 +227,7 @@ static int sched_tp_init(void)
 	register_trace_sched_dl_server_start_tp(sched_dl_server_start, NULL);
 	register_trace_sched_dl_server_stop_tp(sched_dl_server_stop, NULL);
 	register_trace_sched_dl_update_tp(sched_dl_update_tp, NULL);
+	register_trace_sched_set_state_tp(sched_set_state, NULL);
 
 	return 0;
 }
@@ -246,6 +253,7 @@ static void sched_tp_finish(void)
 	unregister_trace_sched_dl_server_start_tp(sched_dl_server_start, NULL);
 	unregister_trace_sched_dl_server_stop_tp(sched_dl_server_stop, NULL);
 	unregister_trace_sched_dl_update_tp(sched_dl_update_tp, NULL);
+	unregister_trace_sched_set_state_tp(sched_set_state, NULL);
 }
 
 

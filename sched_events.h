@@ -346,6 +346,27 @@ TRACE_EVENT(sched_dl_update,
 			__entry->dl_deadline, __entry->dl_period)
 );
 
+TRACE_EVENT(sched_set_state,
+
+	TP_PROTO(struct task_struct *tsk, int state),
+
+	TP_ARGS(tsk, state),
+
+	TP_STRUCT__entry(
+		__array(	char,	comm,	TASK_COMM_LEN	)
+		__field(	pid_t,	pid			)
+		__field(	int,	state			)
+	),
+
+	TP_fast_assign(
+		memcpy(__entry->comm, tsk->comm, TASK_COMM_LEN);
+		__entry->pid		= tsk->pid;
+		__entry->state		= state;
+	),
+
+	TP_printk("comm=%s pid=%d state=%d", __entry->comm, __entry->pid, __entry->state)
+);
+
 #ifdef CONFIG_UCLAMP_TASK
 
 TRACE_EVENT_CONDITION(uclamp_util_se,
